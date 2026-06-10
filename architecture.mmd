@@ -1,0 +1,41 @@
+﻿flowchart TB
+    User([User / Attendant]) --> Menu{{Main Menu}}
+
+    subgraph OPS[Operations]
+      AddSlot[Add or Remove Parking Space]
+      Park[Park a Vehicle]
+      Exit[Check Out a Vehicle]
+      Price[Change Prices]
+      Reports[View Reports]
+    end
+    Menu --> AddSlot & Park & Exit & Price & Reports
+
+    Park --> V1{Plate valid and not already parked?}
+    V1 -- no --> Pe[Reject gracefully]
+    V1 -- yes --> V2{Free space for this type?}
+    V2 -- no --> Pe2[Reject: no space available]
+    V2 -- yes --> Assign[Occupy space and record entry time]
+
+    Exit --> X1{Vehicle currently parked?}
+    X1 -- no --> Xe[Reject: vehicle not found]
+    X1 -- yes --> Fee[Duration to billed hours times current price]
+    Fee --> Release[Release space, save receipt, add to earnings]
+
+    subgraph DATA[In-memory Data Structures]
+      Slots[(slots map: id to ParkingSlot)]
+      Active[(active map: plate to Vehicle)]
+      Hist[(history vector of records)]
+      Tariff[(tariff map: type to price)]
+    end
+
+    AddSlot --> Slots
+    Assign --> Slots
+    Assign --> Active
+    Release --> Active
+    Release --> Slots
+    Release --> Hist
+    Price --> Tariff
+    Fee --> Tariff
+    Reports --> Slots
+    Reports --> Active
+    Reports --> Hist
